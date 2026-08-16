@@ -18,6 +18,8 @@ using this code is expected to review it themselves, adapt it to their own
 needs, and test it thoroughly before relying on it. You use it entirely at your
 own risk.
 
+This code is mostly generated with AI and is only parlly revewed by a human.
+
 ## How it currently works
 
 1. A controller reads plug sensor data (temperature + humidity) and room state
