@@ -9,6 +9,15 @@ accumulate and cause odours.
 The primary algorithm to test keeps the house ~3 degrees above outside temperature,
 which should prevent moisture buildup.
 
+## Disclaimer
+
+This is a hobby project that controls electrical heating equipment. **There are
+absolutely no guarantees that this will work, and it may even cause harm** (e.g.
+freezing pipes, fire risk, unexpectedly high or low room temperatures). Anyone
+using this code is expected to review it themselves, adapt it to their own
+needs, and test it thoroughly before relying on it. You use it entirely at your
+own risk.
+
 ## How it currently works
 
 1. A controller reads plug sensor data (temperature + humidity) and room state
