@@ -6,6 +6,9 @@ archipelago that is cold and humid in winter; the goal is to keep the house at
 a goal temperature chosen by a pluggable algorithm so that moisture does not
 accumulate and cause odours.
 
+The primary algorithm to test keeps the house ~3 degrees above outside temperature,
+which should prevent moisture buildup.
+
 ## How it currently works
 
 1. A controller reads plug sensor data (temperature + humidity) and room state
@@ -27,12 +30,14 @@ every plug in a room to the same goal achieves effectively room-level control.
 
 ## Physical safety setup
 
-- Radiators have a **manual max temperature dial**; the radiator cuts off above
-  it. This acts as a failsafe if the controller or Wi-Fi fails.
-- The plan is to keep a safe floor (default `min_temp = 12.0`) so the house does
-  not get too cold even if the algorithm or network misbehaves.
+- My Radiators have a **manual max temperature dial**; the radiator cuts off above
+  it. This acts as a failsafe if the controller or Wi-Fi fails and the power is still on.
+
 - The Mill cloud API accepts goal temperatures from **-5 to 35 °C**; the actual
   minimum will be decided later.
+
+- Note that my setup will NOT prevent the temperature to go below zero, so take care if
+  you have water pipes that have not been emptied.
 
 ## Mill cloud API notes
 
@@ -163,15 +168,3 @@ uv run --all-groups pytest
 Unit tests cover the algorithms (delta clamping, price interpolation, missing
 data) and the setpoint planning logic (thresholds, room-controlled plugs,
 exclusions).
-
-## Status / next steps
-
-- [x] Mill cloud API explored and verified against two live plugs
-- [x] Async controller skeleton with per-plug setpoint control
-- [x] Pluggable algorithms: `delta_from_outside`, `price_aware`
-- [x] Outside temperature and electricity price providers
-- [x] Unit tests for algorithms and setpoint planning
-- [ ] Decide the real `min_temp`
-- [ ] Test on the actual radiator plugs in the archipelago
-- [ ] Tune `delta` / band and evaluate which algorithm performs best
-- [ ] Possibly log indoor temp + humidity history to evaluate the moisture goal
