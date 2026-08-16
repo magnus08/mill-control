@@ -1,0 +1,31 @@
+[project]
+name = "mill-controller"
+version = "0.1.0"
+description = "Controller for Mill smart plugs running electric radiators"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mill_controller"]
+
+# Supply-chain hardening:
+# - exclude-newer limits candidates to packages uploaded before this cutoff, so
+#   every resolved dependency is at least 7 days old at lock time. Bump this
+#   date forward (now minus 7 days) whenever you want to refresh dependencies.
+# - uv.lock pins exact versions with hashes, which uv verifies on sync.
+[tool.uv]
+exclude-newer = "2026-08-08T00:00:00Z"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

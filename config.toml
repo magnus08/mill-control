@@ -1,0 +1,20 @@
+[controller]
+algorithm = "delta_from_outside"
+interval_minutes = 60
+change_threshold_c = 0.5
+rooms = []
+exclude_devices = []
+
+# Safe operating band for room goal temperatures.
+# - min_temp: floor the algorithm may go down to. The API allows down to -5;
+#   decide your real minimum later, 12 is the default safe level.
+# - max_temp: ceiling; should match the manual max dialed on the radiators,
+#   which physically cut off above it (failsafe if the controller/wifi fails).
+min_temp = 12.0
+max_temp = 21.0
+
+[algorithm.delta_from_outside]
+delta = 4.0
+
+[algorithm.price_aware]
+price_lookahead_hours = 12
