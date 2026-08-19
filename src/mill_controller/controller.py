@@ -33,6 +33,43 @@ def plan_room(room: RoomState, target: float, threshold: float, exclude: list[st
     return out
 
 
+def build_status(
+    rooms: list[RoomState],
+    outside_temp_c: float | None,
+    latitude: float,
+    longitude: float,
+    when: datetime,
+) -> dict:
+    """Assemble a JSON-serializable status snapshot of the house.
+
+    `when` should be a timezone-aware UTC timestamp; it is emitted as ISO 8601
+    with an explicit UTC offset. Every value in the result is JSON-native
+    (None, float, str, dict, list) so it can be dumped as-is.
+    """
+    return {
+        "timestamp": when.isoformat(),
+        "position": {"latitude": latitude, "longitude": longitude},
+        "outside_temp_c": outside_temp_c,
+        "rooms": [
+            {
+                "room_id": room.room_id,
+                "name": room.name,
+                "sensors": [
+                    {
+                        "device_id": device.device_id,
+                        "name": device.name,
+                        "goal_temp_c": device.set_temp,
+                        "temp_c": device.ambient_temp,
+                        "humidity": device.humidity,
+                    }
+                    for device in room.devices
+                ],
+            }
+            for room in rooms
+        ],
+    }
+
+
 class Controller:
     def __init__(self, config: Config, dry_run: bool = False):
         self.config = config
@@ -47,6 +84,21 @@ class Controller:
 
     async def start(self) -> None:
         await self.mill.connect()
+
+    async def status(self) -> dict:
+        """One-shot read-only snapshot: room/device state + outside temperature.
+
+        Never pushes setpoints; suitable for `--json` output.
+        """
+        rooms = await self.mill.get_rooms()
+        outside = await self._outside_temp()
+        return build_status(
+            rooms,
+            outside,
+            self.config.latitude,
+            self.config.longitude,
+            datetime.now(timezone.utc),
+        )
 
     async def stop(self) -> None:
         await self.mill.aclose()

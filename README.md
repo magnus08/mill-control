@@ -71,7 +71,7 @@ poc.py                          # throwaway CLI used to explore the Mill API
 config.toml                     # runtime configuration
 pyproject.toml                  # uv project + supply-chain settings
 src/mill_controller/
-  __main__.py                   # CLI entry point
+  __main__.py                   # CLI entry point (status dump + control loop)
   mill.py                       # async Mill cloud client (auth, rooms, set temp)
   models.py                     # DeviceState / RoomState / PriceForecast
   providers.py                  # outside temp + price forecast providers
@@ -101,18 +101,49 @@ file is loaded if present; `.env` is gitignored).
 ## Usage
 
 ```sh
-# Preview one cycle without touching the plugs
+# Print the current status (goal temps, sensor temp/humidity, outside
+# temperature, timestamp, position) in human-readable form and exit
+uv run python -m mill_controller
+
+# Same status as a single-line JSON document, for parsing by other programs
+uv run python -m mill_controller --json
+
+# Preview one control cycle without touching the plugs
 uv run python -m mill_controller --once --dry-run
 
 # Apply one cycle now
 uv run python -m mill_controller --once
 
-# Run continuously (default interval: 60 minutes)
-uv run python -m mill_controller
+# Run the control loop continuously (default interval: 60 minutes)
+uv run python -m mill_controller --loop
 
 # Debug logging, custom config, custom interval
-uv run python -m mill_controller -v --config config.toml --interval-minutes 30
+uv run python -m mill_controller --loop -v --config config.toml --interval-minutes 30
 ```
+
+`--json` (and the default status print) is read-only: it fetches state and
+never pushes setpoints. The status snapshot has this shape:
+
+```json
+{
+  "timestamp": "2026-08-15T12:00:00+00:00",
+  "position": {"latitude": 60.45, "longitude": 22.27},
+  "outside_temp_c": 12.3,
+  "rooms": [
+    {
+      "room_id": "…",
+      "name": "Living room",
+      "sensors": [
+        {"device_id": "…", "name": "plug1", "goal_temp_c": 18.0,
+         "temp_c": 17.8, "humidity": 55.0}
+      ]
+    }
+  ]
+}
+```
+
+`timestamp` is UTC (ISO 8601 with explicit offset); `goal_temp_c` is the
+setpoint currently pushed to the plug; missing values are `null`.
 
 The controller only pushes a new setpoint to a plug when the algorithm's target
 moves by at least `change_threshold_c` (default 0.5 °C) from what the plug is
